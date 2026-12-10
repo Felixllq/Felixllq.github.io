@@ -1,0 +1,9 @@
+/* Turn Blowfish's search shortcut into a labeled top-level navigation item. */
+#search-button kbd {
+  display: none;
+}
+
+#search-button::after {
+  content: "Search";
+  font-weight: 500;
+}

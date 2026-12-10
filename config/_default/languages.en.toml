@@ -1,0 +1,13 @@
+disabled = false
+locale = "en"
+label = "English"
+weight = 1
+title = "Felix's Notes"
+
+[params]
+  displayName = "EN"
+  isoCode = "en"
+  rtl = false
+  dateFormat = "Jan 2, 2006"
+  description = "Felix's notes on programming, computer science, and AI."
+  copyright = "© { year } Felix"
