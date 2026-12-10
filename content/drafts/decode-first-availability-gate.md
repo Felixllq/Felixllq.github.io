@@ -55,6 +55,79 @@ KVA 的 `hit_rate_threshold` 是请求级门槛，`load_gated` 是 Endpoint 级 
 - Gate 不只返回布尔值，还必须返回合格候选集合及其版本化证据，供后续 LoadBalance 和分配复核使用；
 - 不引入通用 Filter Chain 框架，也不改变既有 KVA、Hybrid 和 readiness 语义。
 
+#### DFR 选路类图
+
+`dispatch` 表示 Coordinator Worker 的 `router/dispatch.py` 模块。图中 `DFRAvailabilityGate`、`DFRFilter`、`DFRLoadBalance` 和 `RouteSelection` 表示草案中的职责与数据结构。Gate 判断请求能否进入直派路径，Filter 给出能承接整个 batch 的物理 D 集合 `Q`，随后由 `DFRLoadBalance` 在 `Q` 内选点。
+
+{{< mermaid >}}
+classDiagram
+    direction TB
+    class dispatch {
+        select_router_class() RouteSelection
+    }
+    class DFRAvailabilityGate {
+        请求级准入
+    }
+    class DFRFilter {
+        每条物理输入筛选端点
+        批内取交集 Q
+    }
+    class PoolPrefixProber {
+        probe()
+    }
+    class RouteSelection {
+        router_type
+        Q
+        evidence
+    }
+    class DecodeFirstRouter {
+        handle_request()
+    }
+    class DFRLoadBalance {
+        从 Q 中选一个物理 D
+    }
+    class DecodeOnlyDispatcher
+    class SchedulingFacade {
+        allocate_decode_first()
+    }
+
+    dispatch ..> DFRAvailabilityGate : 仅 unified_pd 分支调用
+    DFRAvailabilityGate ..> DFRFilter : 前置检查通过后调用
+    DFRFilter ..> PoolPrefixProber : 按 prompt 查询池前缀
+    dispatch ..> RouteSelection : 返回路由结果
+    DecodeFirstRouter ..> RouteSelection : 接收 Q 和证据
+    DecodeFirstRouter ..> DFRLoadBalance : 选定唯一目标
+    DecodeFirstRouter ..> DecodeOnlyDispatcher : 委托直派
+    DecodeOnlyDispatcher ..> SchedulingFacade : 指定端点扣账
+{{< /mermaid >}}
+
+#### 选路伪代码
+
+在 PR #1873 的提交 `a6738b6d` 中，`select_router_class()` 返回 Router 类。在 `unified_pd` 分支，只要 DFR 已开启且有 `req_info`，就先返回 `DecodeFirstRouter`，池探测与候选筛选在进入 Router 后执行。草案将筛选前移，并用 `RouteSelection` 把结果交给请求入口。[PR 的选路分支](https://gitcode.com/linchen42/MindIE-Motor/blob/a6738b6d30ffde8a5a0e07ad1df46aa454eca610/motor/coordinator/router/dispatch.py#L274) · [PR 的直派入口](https://gitcode.com/linchen42/MindIE-Motor/blob/a6738b6d30ffde8a5a0e07ad1df46aa454eca610/motor/coordinator/router/decode_first/dispatcher.py#L171)
+
+```python
+async def select_router_class(scheduler, req_info, config, *, dfr_gate) -> RouteSelection:
+    decision = await evaluate_routing_availability(scheduler, config)
+    if decision.router_name == "hybrid":
+        return RouteSelection(router_type=PDHybridRouter)
+    if decision.router_name != "unified_pd":
+        raise HTTPException(status_code=503, detail=decision.detail)
+
+    # Gate 先检查开关、请求形态、调度约束和熔断状态。
+    # 前置检查通过后才调用 Filter 查池，取所有物理 prompt 的候选交集。
+    qualified = await dfr_gate.evaluate(req_info, config, scheduler)
+    if qualified is None or not qualified.candidates:
+        return RouteSelection(router_type=UnifiedPDRouter)
+
+    return RouteSelection(
+        router_type=DecodeFirstRouter,
+        Q=qualified.candidates,
+        evidence=qualified.evidence,
+    )
+```
+
+例如，批内两条 prompt 的合格端点分别为 `{D0, D1}` 和 `{D1, D2}`，入口就把 `Q = {D1}` 及证据传给 `DecodeFirstRouter`。若交集为空或池探测超时，入口直接选择普通 P→D。只有基础拓扑本身无可路由路径时，上述选路逻辑才返回 503。
+
 ## 3. 组件职责
 
 | 组件 | 职责 | 明确不负责 |
