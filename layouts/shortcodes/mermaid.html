@@ -1,0 +1,21 @@
+<div class="mermaid-diagram" data-source="{{ strings.TrimSpace .Inner }}">
+  <div class="mermaid-frame">
+    <pre class="not-prose mermaid mermaid-canvas" tabindex="0" aria-label="Mermaid 图表">{{ .Inner | safeHTML }}</pre>
+    <div class="mermaid-actions" role="group" aria-label="图表操作">
+      {{ partial "mermaid-control.html" (dict "action" "expand" "label" "展开图表" "path" "M1 8h14 M5 4 1 8l4 4 M11 4l4 4-4 4") }}
+      {{ partial "mermaid-control.html" (dict "action" "close" "label" "关闭图表" "path" "M3 3l10 10 M13 3 3 13") }}
+      {{ partial "mermaid-control.html" (dict "action" "copy" "label" "复制 Mermaid 源码" "path" "M5.5 5.5h-4v9h9v-4 M5.5 1.5h9v9h-9z") }}
+    </div>
+    <div class="mermaid-tools" role="group" aria-label="图表平移与缩放">
+      {{ partial "mermaid-control.html" (dict "action" "up" "label" "向上移动" "path" "m4 10 4-4 4 4") }}
+      {{ partial "mermaid-control.html" (dict "action" "in" "label" "放大" "path" "M12.5 6.75a5.75 5.75 0 1 1-11.5 0 5.75 5.75 0 0 1 11.5 0 M11 11l4 4 M4 6.75h5.5 M6.75 4v5.5") }}
+      {{ partial "mermaid-control.html" (dict "action" "left" "label" "向左移动" "path" "m10 4-4 4 4 4") }}
+      {{ partial "mermaid-control.html" (dict "action" "fit" "label" "重置视图" "path" "M14 6a6 6 0 0 0-10.5-2L1.5 6 M1.5 2.5V6H5 M2 10a6 6 0 0 0 10.5 2l2-2 M11 10h3.5v3.5") }}
+      {{ partial "mermaid-control.html" (dict "action" "right" "label" "向右移动" "path" "m6 4 4 4-4 4") }}
+      {{ partial "mermaid-control.html" (dict "action" "down" "label" "向下移动" "path" "m4 6 4 4 4-4") }}
+      {{ partial "mermaid-control.html" (dict "action" "out" "label" "缩小" "path" "M12.5 6.75a5.75 5.75 0 1 1-11.5 0 5.75 5.75 0 0 1 11.5 0 M11 11l4 4 M4 6.75h5.5") }}
+    </div>
+    <span class="mermaid-copy-status" role="status"></span>
+  </div>
+  <dialog class="mermaid-viewer" aria-label="图表查看器"></dialog>
+</div>

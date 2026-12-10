@@ -7,3 +7,150 @@
   content: "Search";
   font-weight: 500;
 }
+
+.mermaid-frame {
+  position: relative;
+  isolation: isolate;
+  color-scheme: light;
+  background: #fff;
+  color: #1f2328;
+  border: 1px solid #d1d9e0;
+}
+
+/* Keep the two control groups clear of labels in the inline overview. */
+.mermaid-diagram > .mermaid-frame {
+  padding-block: 44px 114px;
+}
+
+.mermaid-frame > .mermaid-canvas {
+  box-sizing: content-box;
+  display: flex;
+  align-items: flex-start;
+  height: var(--canvas-height, auto);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #fff;
+  color: #1f2328;
+  cursor: zoom-in;
+}
+
+.mermaid-canvas > svg {
+  flex: none;
+  display: block;
+  max-height: 76vh;
+  margin: auto;
+}
+
+.mermaid-frame[data-active] > pre > svg,
+.mermaid-viewer .mermaid-canvas > svg {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  /* The SVG viewBox supplies the zoom. The viewport stays the size of the frame. */
+  max-width: none !important;
+}
+
+.mermaid-frame[data-active] .mermaid-canvas,
+.mermaid-viewer .mermaid-canvas { touch-action: none; user-select: none; }
+
+.mermaid-canvas .node .label-container,
+.mermaid-canvas rect.actor {
+  filter: drop-shadow(1px 2px 2px rgb(31 35 40 / 25%));
+}
+
+.mermaid-actions,
+.mermaid-tools {
+  position: absolute;
+  z-index: 1;
+}
+
+.mermaid-actions {
+  display: flex;
+  gap: 8px;
+  top: 8px;
+  right: 8px;
+}
+
+.mermaid-tools {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 3px;
+  bottom: 12px;
+  right: 12px;
+}
+
+.mermaid-tools [data-action="up"],
+.mermaid-tools [data-action="down"] { grid-column: 2; }
+
+.mermaid-frame button {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid #d1d9e0;
+  border-radius: 6px;
+  background: #f6f8fa;
+  color: #1f2328;
+  cursor: pointer;
+}
+
+.mermaid-tools button:hover { background: #eff2f5; }
+
+.mermaid-actions button {
+  width: 34px;
+  height: 34px;
+  border-color: #3d444d;
+  background: #212830;
+  color: #b7bfc8;
+}
+
+.mermaid-actions button:hover { color: #fff; }
+.mermaid-frame button:focus-visible { outline: 2px solid #0969da; outline-offset: 1px; }
+
+.mermaid-frame [data-action="close"],
+.mermaid-viewer .mermaid-frame [data-action="expand"] { display: none; }
+.mermaid-viewer .mermaid-frame [data-action="close"] { display: grid; }
+
+.mermaid-copy-status:not(:empty) {
+  position: absolute;
+  top: 48px;
+  right: 8px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: #212830;
+  color: white;
+  font: 12px/1.6 system-ui, sans-serif;
+}
+
+.mermaid-viewer {
+  width: calc(100vw - 4px);
+  height: calc(100dvh - 4px);
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: #fff;
+}
+
+.mermaid-viewer::backdrop { background: #0d1117; }
+html:has(.mermaid-viewer[open]) { overflow: hidden; }
+.mermaid-viewer .mermaid-frame { height: 100%; border: 0; }
+.mermaid-viewer .mermaid-canvas {
+  height: 100%;
+  max-height: none;
+  cursor: grab;
+  overscroll-behavior: contain;
+  user-select: none;
+}
+.mermaid-viewer .mermaid-canvas:active { cursor: grabbing; }
+
+@media print {
+  .mermaid-actions, .mermaid-tools, .mermaid-copy-status { display: none; }
+  .mermaid-diagram > .mermaid-frame { padding: 0; }
+  .mermaid-frame > pre.mermaid { height: auto; max-height: none; overflow: visible; }
+  .mermaid-frame[data-active] > pre > svg { width: 100%; height: auto; }
+}
