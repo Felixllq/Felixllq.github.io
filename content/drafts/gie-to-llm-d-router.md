@@ -2,7 +2,7 @@
 title: "从 GIE 到 llm-d Router：智能推理路由架构演进与核心能力调研"
 date: 2026-12-13T00:00:00+08:00
 lastmod: 2026-12-14
-draft: true
+draft: false
 tags: ["GIE", "llm-d Router", "MindIE Motor", "NVIDIA Dynamo", "PD Disaggregation"]
 categories: ["Engineering Notes"]
 summary: "两个路由副本分别按最小负载选点，仍可能同时把请求派给 D1。本文从 GIE 的职责拆分和 llm-d 的请求时序出发，比较 llm-d Router、MindIE Motor 和 NVIDIA Dynamo 的选点、编排与状态同步机制。"
