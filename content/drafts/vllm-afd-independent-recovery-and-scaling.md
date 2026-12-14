@@ -2,7 +2,7 @@
 title: "RFC：AFD Push 故障后的任务取消与 CAMWorld 重建"
 date: 2026-12-08T00:00:00+08:00
 lastmod: 2026-12-12
-draft: true
+draft: false
 aliases:
   - /posts/vllm-afd-independent-recovery-and-scaling/
 tags: ["Drafts", "vLLM", "AFD", "MindIE Motor", "Distributed Systems", "Ascend"]
