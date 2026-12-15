@@ -1,3 +1,18 @@
+/* Give wide screens more room for text and diagrams alongside the table of contents. */
+@media screen and (min-width: 80rem) {
+  body.max-w-7xl {
+    max-width: 100rem;
+  }
+
+  #main-content .max-w-prose {
+    max-width: 64rem;
+  }
+
+  #main-content article > section.prose > .max-w-fit {
+    flex: 1;
+  }
+}
+
 /* Turn Blowfish's search shortcut into a labeled top-level navigation item. */
 #search-button kbd {
   display: none;
